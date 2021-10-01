@@ -1,6 +1,12 @@
 # Tracing with help of `erlang:trace/3` method
 
-To trace a code we need to provide the tracing library with:
+To trace a code we need to provide the tracing library with: 
+
+- where to trace?
+- what to trace?
+- what exactly to look for?
+
+In other words, the tracing library expects from us:
 
 * the process we want to trace
   * `Pid` - if we know what process we want to trace
@@ -9,8 +15,8 @@ To trace a code we need to provide the tracing library with:
   * `all` -  any activity
   * `call` - function calls etc.
 * the receiver `Pid`: we have to specify the process we prepare which will receive tracing information
-* the module/function/arity which we want to trace
-* the "match spec" if we want to restrict tracing to certain function arguments
+* the module/function/arity which we want to trace - the **thrace pattern**
+* the **match spec** if we want to restrict tracing to certain function arguments
 * the flag `true` or `false` to start and stop tracing
 
 ## The primitive receiver
@@ -19,7 +25,7 @@ To trace a code we need to provide the tracing library with:
 -module(trace_receiver).
 -export([start/0]).
 start() ->
-    spawn(loop,[]).
+    spawn(fun() -> loop() end).
 loop() ->
     receive 
         Msg -> io:format("~p~n",[Msg]),
@@ -39,5 +45,21 @@ Now keep typing in the shell:
                  [ 
                     call,            %% we are looking for function calls only
                     {tracer, Rcv}    %% here is our receiver (they call it tracer)
-                 ])
+                 ]).
+```
+Now we specify the function to trace: **trace pattern**
+```erlang
+    erlang:trace_patterm(
+         {math, sin, 1},        %% we would like to see the `math:sin(X)`
+         true,                  %% no specifics for arguments
+         [])
+```
+We are ready to trace the call.
+```erlang
+>  erlang:trace_pattern({math,sin,1}, true,[]).
+1
+> math:sin(3.14).
+{trace,<0.121.0>,call,{math,sin,[3.14]}}
+0.0015926529164868282
+> ...
 ```
