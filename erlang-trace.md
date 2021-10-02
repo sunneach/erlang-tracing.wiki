@@ -47,13 +47,13 @@ In the shell:
     > Pid = trace-receiver:start().    %% Pid is a good process as any
     <0.83.0>                           
     > erlang:trace(Pid,                %% only the Pid process gets traced
-                 true,               %% we are starting tracing
+                 true,                 %% we are starting tracing
                  [ 
-                    all,            %% we are looking for function calls only
-                    {tracer, Rcv}    %% here is our receiver (they call it tracer)
+                    all,               %% we are looking for function calls only
+                    {tracer, Rcv}      %% here is our receiver (they call it tracer)
                  ]).
 ```
-Now we dont specify the function to trace.
+Now we don't specify the function to trace.
 We are ready to trace the call. In our shell session:
 ```erlang
 > Pid!msg
