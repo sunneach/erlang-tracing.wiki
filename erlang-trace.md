@@ -37,8 +37,55 @@ in the debugging shell session, type:
    c(trace_receiver).
    Rcv = trace_receiver:start(). %% This is our receiver process id
 ```
+We will assume the Rcv is defined for all our exercises.
 Now keep typing in the shell:
 ## Example 1. Trace all activity.
+```erlang
+    erlang:trace(all,                %% all processes get traced
+                 true,               %% we are starting tracing
+                 [ 
+                    all,            %% we are looking for function calls only
+                    {tracer, Rcv}    %% here is our receiver (they call it tracer)
+                 ]).
+```
+We are ready to trace the call. In our shell session:
+```erlang
+>  erlang:trace_pattern({math,sin,1}, true,[]).
+1
+> math:sin(3.14).
+{trace,<0.121.0>,call,{math,sin,[3.14]}}
+0.0015926529164868282
+> ...
+```
+So we have a record about the function call.
+We now need to stop tracing and clear our setup:
+```erlang
+ > erlang:trace(all, false,[call,{tracer, Rcv}]).
+ 41
+ > math:sin(3.14).                                
+  0.0015926529164868282
+```
+Now the tracing is turned off.
+## Example 1. Trace all activity.
+```erlang
+    erlang:trace(all,                %% all processes get traced
+                 true,               %% we are starting tracing
+                 [ 
+                    all,            %% we are looking for function calls only
+                    {tracer, Rcv}    %% here is our receiver (they call it tracer)
+                 ]).
+```
+Now we dont specify the function to trace.
+We are ready to trace the call. In our shell session:
+```erlang
+1
+> math:sin(3.14).
+{trace,<0.121.0>,call,{math,sin,[3.14]}}
+0.0015926529164868282
+> ...
+```
+So we have a record about the function call.
+## Example 1. Trace function calls.
 ```erlang
     erlang:trace(all,                %% all processes get traced
                  true,               %% we are starting tracing
@@ -54,7 +101,7 @@ Now we specify the function to trace: **trace pattern**
          true,                  %% no specifics for arguments
          [])
 ```
-We are ready to trace the call.
+We are ready to trace the call. In our shell session:
 ```erlang
 >  erlang:trace_pattern({math,sin,1}, true,[]).
 1
@@ -63,3 +110,4 @@ We are ready to trace the call.
 0.0015926529164868282
 > ...
 ```
+So we have a record about the function call.
