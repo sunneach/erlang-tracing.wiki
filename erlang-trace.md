@@ -129,9 +129,10 @@ The `Ms` gives us a return value
    math:sin(1).     %% no trace
 0.8414709848078965
 
-   math:sin(3.14).  %% trace record
+   math:sin(3.14).  %% trace records about the call and the return value
 {trace,<0.104.0>,call,{math,sin,[3.14]}}
 0.0015926529164868282
+{trace,<0.104.0>,return_from,{math,sin,1},0.0015926529164868282}
 
    erlang:trace(all,false,[call, {tracer, Rcv}]).  %% stopped tracing
    math:sin(3.14).  %% no longer tracing
