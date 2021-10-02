@@ -14,7 +14,9 @@ The same information needs to be provided:
 * what Module, function, arity to trace?
 * what function arguments to trace?
 
-## prepare the receiver:
+## prepare the receiver. 
+The `dbg` module has its own receiver,
+so there is no need to provide one or refer to it later:
 ```erlang
     dbg:tracer().
 ```
