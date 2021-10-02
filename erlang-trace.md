@@ -111,9 +111,28 @@ We are ready to trace the call. In our shell session:
 > ...
 ```
 So we have a record about the function call.
-To stop tracing we need to issue 
+
+To stop tracing:
 ```erlang
 > erlang:trace(all, false,[call,{tracer,Rcv}]).
 ```
 
-TBD match_pattern
+## Specify arguments to trace?
+Use match spec:
+```erlang
+   Ms = dbg:fun2ms(fun([X]) when X == 3.14 -> return_trace() end).
+   erlang:trace(all,true,[call, {tracer, Rcv}]).
+   erlang:trace_pattern({math,sin,1},Ms,[]).
+
+   math:sin(1).     %% no trace
+0.8414709848078965
+
+   math:sin(3.14).  %% trace record
+{trace,<0.104.0>,call,{math,sin,[3.14]}}
+0.0015926529164868282
+
+   erlang:trace(all,false,[call, {tracer, Rcv}]).  %% stopped tracing
+   math:sin(3.14).  %% no longer tracing
+0.0015926529164868282
+
+```
