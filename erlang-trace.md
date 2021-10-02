@@ -75,7 +75,7 @@ msg
 ...
 ```
 So we have a bunch of activity sent to our Rcv and printed.
-To stopp testing, issue 
+To stop testing, issue 
 ```erlang
 > erlang:trace(Rcv2, false, [all, {tracer,Rcv}]). %% exactly as above, but with `false` instead of `true`.
 1
@@ -98,12 +98,11 @@ Now we specify the function to trace: **trace pattern**
 ```erlang
     erlang:trace_patterm(
          {math, sin, 1},        %% we would like to see the `math:sin(X)`
-         true,                  %% no specifics for arguments
-         [])
+         true)                  %% no specifics for arguments
 ```
 We are ready to trace the call. In our shell session:
 ```erlang
->  erlang:trace_pattern({math,sin,1}, true,[]).
+>  erlang:trace_pattern({math,sin,1}, true).
 1
 > math:sin(3.14).
 {trace,<0.121.0>,call,{math,sin,[3.14]}}
@@ -121,8 +120,11 @@ To stop tracing:
 Use match spec:
 ```erlang
    Ms = dbg:fun2ms(fun([X]) when X == 3.14 -> return_trace() end).
+```
+The `Ms` gives us a return value
+```erlang
    erlang:trace(all,true,[call, {tracer, Rcv}]).
-   erlang:trace_pattern({math,sin,1},Ms,[]).
+   erlang:trace_pattern({math,sin,1},Ms).
 
    math:sin(1).     %% no trace
 0.8414709848078965
