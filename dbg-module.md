@@ -1,5 +1,4 @@
-# dbg module
-
+# using dbg module
 ## basic principles
 
 The same information needs to be provided:
@@ -33,3 +32,61 @@ The same information needs to be provided:
               1,   %% taking a single argument
               x)   %% x will trace the return value
 ```
+## which arguments we are interested in tracing - match  spec
+The helper function `dbg:fun2ms` gives us the match spec.
+What if we want to trace only `Pi = 3.14` as `sin` argument?
+```erlang
+   Ms = dbg:fun2ms(fun([X]) when X == 3.14 -> return_trace() end).
+   dbg:tpl(math,   %% module math
+            sin,   %% function sim
+              1,   %% taking a single argument
+              Ms)   %% x will trace the return value
+```
+## how to stop tracing and clear tracing setup:
+```erlang
+   dbg:stop_clear().
+```
+## Example 1. Test all actions in a process Pid
+```erlang
+   dbg:tracer().
+   dbg:p(Pid, all).
+   dbg:stop_clear().
+```
+## Example 2. Test function call math:sin for all processes
+   only ouur input is shown
+```erlang
+   dbg:tracer().
+   dbg:p(all,c).
+   dbg:tpl(math, sin, 1, x).
+   math:sin(1).
+   ...
+
+   dbg:stop_clear().
+```
+## Example 3. Test function call math:sin for all processes with the argument 3.14
+the whole shell session is shown
+```erlang
+   > dbg:tracer().
+{ok,<0.150.0>}
+
+   > dbg:p(all,c).
+{ok,[{matched,nonode@nohost,44}]}
+
+   > Ms = dbg:fun2ms(fun([X]) when X == 3.14 -> return_trace() end).
+[{['$1'],[{'==','$1',3.14}],[{return_trace}]}]
+
+   > dbg:tpl(math, sin, 1, Ms).
+{ok,[{matched,nonode@nohost,1},{saved,1}]}
+
+   > math:sin(1).   %% no trace
+0.8414709848078965
+
+   > math:sin(3.14). %% there will be trace
+(<0.104.0>) call math:sin(3.14)
+(<0.104.0>) returned from math:sin/1 -> 0.0015926529164868282
+0.0015926529164868282
+
+   dbg:stop_clear().
+```
+
+
