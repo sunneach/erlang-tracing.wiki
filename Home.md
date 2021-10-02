@@ -2,7 +2,7 @@
 
 - [`erlang:trace` method](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace)
 - [`dbg` module method](https://github.com/sunneach/erlang-tracing/wiki/dbg-module)
-- [`recon_trace` module](https://github.com/sunneach/erlang-tracing/wiki/recon-module)
+- [`recon_trace` module](https://github.com/sunneach/erlang-tracing/wiki/recon_trace-module)
 
 # Elixir can use the same methods, with a small twist for match-spec:
 
