@@ -1,3 +1,9 @@
-# tracing collection
+# tracing approaches
+
 - [`erlang:trace` method](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace)
 - [`dbg` module method](https://github.com/sunneach/erlang-tracing/wiki/dbg-module)
+
+# Elixir can use the same methods, with a small twist for match-spec:
+
+- [`erlang:trace` method - Elixir](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace-Elixir)
+- [`dbg` module method - Elixir](https://github.com/sunneach/erlang-tracing/wiki/dbg-module-Elixir)
