@@ -34,41 +34,19 @@ loop() ->
 ```   
 in the debugging shell session, type:
 ```erlang
-   c(trace_receiver).
-   Rcv = trace_receiver:start(). %% This is our receiver process id
+   > c(trace_receiver).
+   > Rcv = trace_receiver:start(). %% This is our receiver process id
+   <0.81.0>
+
 ```
 We will assume the Rcv is defined for all our exercises.
 Now keep typing in the shell:
 ## Example 1. Trace all activity.
+In the shell:
 ```erlang
-    erlang:trace(all,                %% all processes get traced
-                 true,               %% we are starting tracing
-                 [ 
-                    all,            %% we are looking for function calls only
-                    {tracer, Rcv}    %% here is our receiver (they call it tracer)
-                 ]).
-```
-We are ready to trace the call. In our shell session:
-```erlang
->  erlang:trace_pattern({math,sin,1}, true,[]).
-1
-> math:sin(3.14).
-{trace,<0.121.0>,call,{math,sin,[3.14]}}
-0.0015926529164868282
-> ...
-```
-So we have a record about the function call.
-We now need to stop tracing and clear our setup:
-```erlang
- > erlang:trace(all, false,[call,{tracer, Rcv}]).
- 41
- > math:sin(3.14).                                
-  0.0015926529164868282
-```
-Now the tracing is turned off.
-## Example 1. Trace all activity.
-```erlang
-    erlang:trace(all,                %% all processes get traced
+    > Pid = trace-receiver:start().    %% Pid is a good process as any
+    <0.83.0>                           
+    > erlang:trace(Pid,                %% onl;y the Pid process gets traced
                  true,               %% we are starting tracing
                  [ 
                     all,            %% we are looking for function calls only
@@ -78,14 +56,36 @@ Now the tracing is turned off.
 Now we dont specify the function to trace.
 We are ready to trace the call. In our shell session:
 ```erlang
-1
-> math:sin(3.14).
-{trace,<0.121.0>,call,{math,sin,[3.14]}}
-0.0015926529164868282
-> ...
+> Pid!msg
+{trace_ts,<0.83.0>,in,{trace_receiver,loop,0},7,{1633,133246,613000}}
+msg
+{trace_ts,<0.83.0>,'receive',msg,7,{1633,133246,613001}}
+{trace_ts,<0.83.0>,send,
+          {io_request,<0.83.0>,#Ref<0.3300836447.725090311.157257>,
+                      {put_chars,unicode,io_lib,format,["~p~n",[msg]]}},
+          <0.65.0>,7,
+          {1633,133246,613002}}
+{trace_ts,<0.83.0>,out,{io,execute_request,2},7,{1633,133246,613003}}
+{trace_ts,<0.83.0>,in,{io,execute_request,2},7,{1633,133246,613004}}
+{trace_ts,<0.83.0>,'receive',
+          {io_reply,#Ref<0.3300836447.725090311.157257>,ok},
+          7,
+          {1633,133246,613005}}
+{trace_ts,<0.83.0>,out,{trace_receiver,loop,0},7,{1633,133246,613006}}
+...
 ```
-So we have a record about the function call.
-## Example 1. Trace function calls.
+So we have a bunch of activity sent to our Rcv and printed.
+To stopp testing, issue 
+```erlang
+> erlang:trace(Rcv2, false, [all, {tracer,Rcv}]). %% exactly as above, but with `false` instead of `true`.
+1
+7> Rcv2 ! msg.                                    
+msg
+msg
+```
+- no more tracing.
+
+## Example 2. Trace function calls.
 ```erlang
     erlang:trace(all,                %% all processes get traced
                  true,               %% we are starting tracing
@@ -111,3 +111,8 @@ We are ready to trace the call. In our shell session:
 > ...
 ```
 So we have a record about the function call.
+To stop tracing we need to issue 
+```erlang
+> erlang:trace(all, false,[call,{tracer,Rcv}]).
+```
+TBD match_pattern
