@@ -115,5 +115,5 @@ To stop tracing we need to issue
 ```erlang
 > erlang:trace(all, false,[call,{tracer,Rcv}]).
 ```
-[receiver](#the-naive-receiver)
+
 TBD match_pattern
