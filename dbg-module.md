@@ -48,9 +48,21 @@ What if we want to trace only `Pi = 3.14` as `sin` argument?
 ```
 ## Example 1. Test all actions in a process Pid
 ```erlang
-   dbg:tracer().
-   dbg:p(Pid, all).
-   dbg:stop_clear().
+   > dbg:tracer().
+   ...
+   > Pid = spawn(fun() -> receive X ->io:format("received: ~p~n",[X]) end).
+<0.159.0>
+   > dbg:p(Pid, all).
+   ...
+   > Pid ! msg.
+received: msg
+(<0.159.0>) in {prim_eval,'receive',2} (Timestamp: {1633,153915,892027})
+(<0.159.0>) << msg (Timestamp: {1633,153915,892028})
+msg
+... skipped a whole bunch of tracing 
+(<0.159.0>) out_exited 0 (Timestamp: {1633,153915,892034})
+
+   >dbg:stop_clear().
 ```
 ## Example 2. Test function call math:sin for all processes
    only the input is shown
