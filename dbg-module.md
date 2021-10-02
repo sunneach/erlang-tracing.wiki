@@ -46,7 +46,7 @@ What if we want to trace only `Pi = 3.14` as `sin` argument?
 ```erlang
    dbg:stop_clear().
 ```
-## Example 1. Test all actions in a process Pid
+## Example 1. Trace all actions in a process Pid
 ```erlang
    > dbg:tracer().
    ...
@@ -64,7 +64,7 @@ msg
 
    >dbg:stop_clear().
 ```
-## Example 2. Test function call math:sin for all processes
+## Example 2. Trace function call math:sin for all processes
    only the input is shown
 ```erlang
    dbg:tracer().
@@ -75,7 +75,7 @@ msg
 
    dbg:stop_clear().
 ```
-## Example 3. Test function call math:sin for all processes with the argument 3.14
+## Example 3. Trace function call math:sin for all processes with the argument 3.14
 the whole shell session is shown
 ```erlang
    > dbg:tracer().
