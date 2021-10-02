@@ -2,9 +2,9 @@
 
 To trace a code we need to provide the tracing library with: 
 
-- where to trace?
-- what to trace?
-- what exactly to look for?
+- where to trace?   (processes)
+- what to trace?    (activities: call, send,receive etc; functions)
+- what exactly to look for?  (specific function arguments)
 
 In other words, the tracing library expects from us:
 
@@ -46,7 +46,7 @@ In the shell:
 ```erlang
     > Pid = trace-receiver:start().    %% Pid is a good process as any
     <0.83.0>                           
-    > erlang:trace(Pid,                %% onl;y the Pid process gets traced
+    > erlang:trace(Pid,                %% only the Pid process gets traced
                  true,               %% we are starting tracing
                  [ 
                     all,            %% we are looking for function calls only
@@ -77,9 +77,9 @@ msg
 So we have a bunch of activity sent to our Rcv and printed.
 To stop testing, issue 
 ```erlang
-> erlang:trace(Rcv2, false, [all, {tracer,Rcv}]). %% exactly as above, but with `false` instead of `true`.
+> erlang:trace(Pid, false, [all, {tracer,Rcv}]). %% exactly as above, but with `false` instead of `true`.
 1
-7> Rcv2 ! msg.                                    
+7> Pid ! msg.
 msg
 msg
 ```
