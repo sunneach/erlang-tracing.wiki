@@ -2,9 +2,10 @@
 
 - [`erlang:trace` method](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace)
 - [`dbg` module method](https://github.com/sunneach/erlang-tracing/wiki/dbg-module)
-- recon module - (TBD)
+- [`recon` module](https://github.com/sunneach/erlang-tracing/wiki/recon-module)
 
 # Elixir can use the same methods, with a small twist for match-spec:
 
 - [`erlang:trace` method - Elixir](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace-Elixir)
 - [`dbg` module method - Elixir](https://github.com/sunneach/erlang-tracing/wiki/dbg-module-Elixir)
+- [`recon` module method - Elixir](https://github.com/sunneach/erlang-tracing/wiki/recon-module-Elixir)
