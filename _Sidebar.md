@@ -1,4 +1,4 @@
-* ## [erlang trace](erlang trace method)
+* ## [erlang trace](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace)
 
   * [trace process](trace a process) 
 
