@@ -19,7 +19,7 @@ In other words, the tracing library expects from us:
 * the **match spec** if we want to restrict tracing to certain function arguments
 * the flag `true` or `false` to start and stop tracing
 
-# The Naive Receiver
+#The Naive Receiver
 
 ```erlang
 -module(trace_receiver).
