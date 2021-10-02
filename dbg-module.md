@@ -53,7 +53,7 @@ What if we want to trace only `Pi = 3.14` as `sin` argument?
    dbg:stop_clear().
 ```
 ## Example 2. Test function call math:sin for all processes
-   only ouur input is shown
+   only the input is shown
 ```erlang
    dbg:tracer().
    dbg:p(all,c).
