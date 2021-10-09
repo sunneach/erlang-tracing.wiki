@@ -2,9 +2,14 @@
 # using :recon_trace in Elixir
        
 - clone the  repo:         https://github.com/ferd/recon
--  cd to the _<recon binaries ebin>_
-       
-- start Elixir
+- build it using their instructions.
+
+  I used `rebar3 compile`
+- cd to the _path_to_recon_ebin_. In my case it is:
+
+  `D:\src\erlang\recon\_build\default\lib\recon\ebin`
+
+- start Elixir shell, e.g. `iex`
 - create a test process:
  ```elixir      
           defmodule Esin do
