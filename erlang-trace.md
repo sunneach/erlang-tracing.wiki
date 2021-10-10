@@ -15,7 +15,7 @@ In other words, the tracing library expects from us:
   * `all` -  any activity
   * `call` - function calls etc.
 * the receiver `Pid`: we have to specify the process we prepare which will receive tracing information
-* the module/function/arity which we want to trace - the **thrace pattern**
+* the module/function/arity which we want to trace - the **trace pattern**
 * the **match spec** if we want to restrict tracing to certain function arguments
 * the flag `true` or `false` to start and stop tracing
 
