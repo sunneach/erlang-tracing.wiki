@@ -141,3 +141,9 @@ The `Ms` gives us a return value
 0.0015926529164868282
 
 ```
+## Example 3. Things went wrong: somewhat realistic scenario.
+
+I have created a module and want to trace all calls I have within.
+Here is an the example of `an_app.erl` - a simple application which can accept calls,
+make internal and external calls and send/receive messages.
+```Erlang
