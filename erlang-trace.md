@@ -144,6 +144,136 @@ The `Ms` gives us a return value
 ## Example 3. Things went wrong: somewhat realistic scenario.
 
 I have created a module and want to trace all calls I have within.
-Here is an the example of `an_app.erl` - a simple application which can accept calls,
+Here is an the example of `an_app.erl` - 
+
+a simple application which can accept calls,
 make internal and external calls and send/receive messages.
 ```Erlang
+-module(an_app).
+-vsn(66).
+-export([start/0,f1/1,sin/1,loop/0]).
+
+start() ->
+    spawn(?MODULE,loop,[]).
+    
+loop() ->
+    receive
+        {From,X} -> 
+            From ! ?MODULE:f1(X);
+        _ ->
+            ok
+    end,
+    ?MODULE:loop().
+
+f1(X) ->
+    f2(X).    %% a local call to f2
+    
+f2(X) ->
+    sin(X).   %% a local call to sin
+    
+sin(X) ->
+    math:sin(X).    
+```
+So let's start our app and try to trace it. In the shell:
+```erlang
+
+61> c(an_app).
+62> an_app:sin(1.57).
+0.9999996829318346
+63> S = an_app:start().
+<0.153.0>
+64> S ! {self(), 1.57}.
+{<0.148.0>,1.57}
+65> flush().
+Shell got 0.9999996829318346
+ok
+```
+... as expected. So a sanity check is OK.
+
+Let us trace it with displaying return values.
+
+We expected to see the `f1` calling `f2` and then `f2` calling our `sin`:
+```erlang
+66> erlang:trace_pattern({an_app,'_','_'},[{'_', [], [{return_trace}]}]).
+6
+67> erlang:trace(all, true, [call, {tracer, Rcv}]).                 
+43
+
+68> an_app:sin(1.57).
+{trace,<0.148.0>,call,{an_app,sin,[1.57]}}
+{trace,<0.148.0>,return_from,{an_app,sin,1},0.9999996829318346}
+0.9999996829318346
+```
+Awesome! Let's move on:
+```erlang
+69> an_app:f1(1.57).                                                
+{trace,<0.148.0>,call,{an_app,f1,[1.57]}}
+0.9999996829318346
+{trace,<0.148.0>,return_from,{an_app,f1,1},0.9999996829318346}
+```
+Hey, hey!.. Is that it? Where are calls to `f2` and the `sin`?
+Let us try some more:
+```Erlang
+70> S!{self(), 1.57}.
+{trace,<0.153.0>,call,{an_app,f1,[1.57]}}
+{<0.148.0>,1.57}
+{trace,<0.153.0>,return_from,{an_app,f1,1},0.9999996829318346}
+{trace,<0.153.0>,call,{an_app,loop,[]}}
+```
+The same thing: our `f2` and `sin` are not being traced! 
+
+## What is going on? 
+
+***
+
+**The local calls are not traced by default!!!**
+
+***
+
+> The `f1` calls `f2` "locally", unlike the `loop` which\
+> is calling itself via module specification: `?MODULE:loop()`\
+> as well as `f1` via `?MODULE:f1(X)`. These are not the local calls,\
+> so they are traced.
+
+Let us change that. We let the library know that 
+we need the _local_ calls to be traced as well.
+
+Stop our previous trace setup:
+```erlang
+71> erlang:trace(all, false, [call, {tracer, Rcv}]).
+```
+Let us add local calls to the trace pattern:
+```erlang
+72> erlang:trace_pattern({an_app,'_','_'},[{'_', [], [{return_trace}]}],[local]).
+7
+
+73> erlang:trace(all, true, [call, {tracer, Rcv}]).                         
+43
+```
+now let us repeat our actions:
+```Erlang
+74> S!{self(), 1.57}.                                                       
+{trace,<0.153.0>,call,{an_app,f1,[1.57]}}
+{<0.148.0>,1.57}
+{trace,<0.153.0>,call,{an_app,f2,[1.57]}}
+{trace,<0.153.0>,call,{an_app,sin,[1.57]}}
+{trace,<0.153.0>,return_from,{an_app,sin,1},0.9999996829318346}
+{trace,<0.153.0>,return_from,{an_app,f2,1},0.9999996829318346}
+{trace,<0.153.0>,return_from,{an_app,f1,1},0.9999996829318346}
+{trace,<0.153.0>,call,{an_app,loop,[]}}
+```
+Now we are talking: the whole chain `f1 -- f2 -- sin` is shown.
+And a mere call to f1:
+```erlang
+75> an_app:f1(1.57).                                                      
+{trace,<0.148.0>,call,{an_app,f1,[1.57]}}
+{trace,<0.148.0>,call,{an_app,f2,[1.57]}}
+0.9999996829318346
+{trace,<0.148.0>,call,{an_app,sin,[1.57]}}
+{trace,<0.148.0>,return_from,{an_app,sin,1},0.9999996829318346}
+{trace,<0.148.0>,return_from,{an_app,f2,1},0.9999996829318346}
+{trace,<0.148.0>,return_from,{an_app,f1,1},0.9999996829318346}
+```
+... as expected.
+```
+
