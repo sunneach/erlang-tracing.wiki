@@ -19,7 +19,129 @@ In other words, the tracing library expects from us:
 * the **match spec** if we want to restrict tracing to certain function arguments
 * the flag `true` or `false` to start and stop tracing
 
-## Naive Receiver
+Let us jump into the real scenario first:
+## Example 0: trace all calls and messages the module deals with.
+
+Let us do the same thing as in [Erlang](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace):
+
+The file `AnApp.ex` has:
+```elixir
+defmodule AnApp do
+    def start do
+        spawn(&loop/0)
+    end
+
+    def loop do
+        receive do
+            {From, x} -> send(From, __MODULE__.f1(x))
+            _ -> :ok
+        end
+    __MODULE__.loop()
+    end
+
+    def f1(x) do
+        f2(x)
+    end
+
+    defp f2(x) do
+        sin(x)
+    end
+
+    defp sin(x) do
+        :math.sin(x)
+    end
+end
+```
+Here the functions `f2` and `f3` are private, so could be called locally only.
+
+Also let us store our receiver into a file `TraceRexeiver.ex`:
+```elixir
+defmodule TraceReceiver do
+
+  def start do
+      spawn(&loop/0)
+  end
+
+  defp loop do
+    receive do
+        msg -> 
+               IO.inspect(msg)
+               loop()
+    end
+  end
+end
+```
+### The trace session:
+```elixir
+Erlang/OTP 24 [erts-12.0] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]
+
+Interactive Elixir (1.12.2) - press Ctrl+C to exit (type h() ENTER for help)
+iex(1)> cd "d:/src/elixir/my_working_folder"
+d:/src/elixir/my_working_folder
+
+iex(3)> require AnApp
+AnApp
+iex(5)> s = AnApp.start
+#PID<0.111.0>
+
+iex(7)> require TraceReceiver  
+TraceReceiver
+iex(9)> rcv = TraceReceiver.start
+#PID<0.116.0>
+```
+now the app and the receiver are set.
+
+We want to trace all calls of the AnApp functions, including the local calls.
+```elixir
+iex(11)> :erlang.trace_pattern({AnApp,:'_',:'_'},[{:'_', [], [{:return_trace}]}],[:local])
+10
+iex(13)> :erlang.trace(:all, true, [:call, {:tracer, rcv}])
+58
+```
+We also need all messages sent and received by the process `s`, described in our `AnApp`:
+```elixir
+iex(15)> :erlang.trace(s, true, [:send, {:tracer, rcv}, :receive, {:tracer, rcv}])
+1
+```
+Let us try the direct call:
+```elixir
+iex(17)> AnApp.f1 1.57
+{:trace, #PID<0.105.0>, :call, {AnApp, :__info__, [:macros]}}
+{:trace, #PID<0.105.0>, :return_from, {AnApp, :__info__, 1}, []}
+{:trace, #PID<0.105.0>, :call, {AnApp, :__info__, [:deprecated]}}
+{:trace, #PID<0.105.0>, :return_from, {AnApp, :__info__, 1}, []}
+0.9999996829318346
+{:trace, #PID<0.105.0>, :call, {AnApp, :f1, [1.57]}}
+{:trace, #PID<0.105.0>, :call, {AnApp, :f2, [1.57]}}
+{:trace, #PID<0.105.0>, :call, {AnApp, :sin, [1.57]}}
+{:trace, #PID<0.105.0>, :return_from, {AnApp, :sin, 1}, 0.9999996829318346}
+{:trace, #PID<0.105.0>, :return_from, {AnApp, :f2, 1}, 0.9999996829318346}
+{:trace, #PID<0.105.0>, :return_from, {AnApp, :f1, 1}, 0.9999996829318346}
+```
+There is a lot of extra Elixir-ish traces, besides our interesting calls.
+
+Let us send a message to run the math in the process `s`:
+```elixir
+iex(19)> send(s , {rcv, 1.57})
+{:trace, #PID<0.111.0>, :receive, {#PID<0.116.0>, 1.57}}
+{#PID<0.116.0>, 1.57}
+{:trace, #PID<0.111.0>, :call, {AnApp, :f1, [1.57]}}
+{:trace, #PID<0.111.0>, :call, {AnApp, :f2, [1.57]}}
+{:trace, #PID<0.111.0>, :call, {AnApp, :sin, [1.57]}}
+{:trace, #PID<0.111.0>, :return_from, {AnApp, :sin, 1}, 0.9999996829318346}
+{:trace, #PID<0.111.0>, :return_from, {AnApp, :f2, 1}, 0.9999996829318346}
+{:trace, #PID<0.111.0>, :return_from, {AnApp, :f1, 1}, 0.9999996829318346}
+{:trace, #PID<0.111.0>, :send, 0.9999996829318346, #PID<0.116.0>}
+0.9999996829318346
+{:trace, #PID<0.111.0>, :call, {AnApp, :loop, []}}
+```
+Now all the work happened remotely in the process `s` (<0.111.0>)!
+
+Let us now look at the individual pieces.
+
+First, in the shell define
+
+## The Naive Receiver
 
 ```elixir
 defmodule TraceReceiver do
@@ -37,7 +159,7 @@ defmodule TraceReceiver do
   end
 end
 ```   
-Then lanch the receiver
+Then launch the receiver
 ```elixir
    > rcv = TraceReceiver.start() ## This is our receiver process id
 #PID<0.137.0>
@@ -134,5 +256,4 @@ The match spec `ms` gives us a return value:
 58
    math:sin(3.14).  %% no longer tracing
 0.0015926529164868282
-
 ```
