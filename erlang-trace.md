@@ -275,5 +275,4 @@ And a mere call to f1:
 {trace,<0.148.0>,return_from,{an_app,f1,1},0.9999996829318346}
 ```
 ... as expected.
-```
 
