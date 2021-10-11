@@ -102,5 +102,97 @@ the whole shell session is shown
 
    dbg:stop_clear().
 ```
+## Example 4. Trace all calls in a module.
 
+assuming a module `an_app.erl`:
+```erlang
+-module(an_app).
+-vsn(66).
+-export([start/0,f1/1,sin/1,loop/0]).
 
+start() ->
+    spawn(?MODULE,loop,[]).
+    
+loop() ->
+    receive
+        {From,X} -> 
+            From ! ?MODULE:f1(X);
+        _ ->
+            ok
+    end,
+    ?MODULE:loop().
+
+f1(X) ->
+    f2(X).    %% a local call to f2
+    
+f2(X) ->
+    sin(X).   %% a local call to sin
+    
+sin(X) ->
+    math:sin(X).    
+```
+### Shell commands
+```erlang
+c(an_app).
+S = an_app:start().
+dbg:tracer().
+dbg:tpl(an_app,'_',x). % trace all functions of an_app, with return_value 
+dbg:p(all, c). % trace all procasses, calls only
+dbg:p(S).      % trace all messages sent and received by S
+S ! {self(),1.57}.
+flush().
+an_app:f1(1.57).
+```
+### The whole shell session:
+```erlang
+Erlang/OTP 24 [erts-12.0] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]
+
+Eshell V12.0  (abort with ^G)
+1> c(an_app).
+Recompiling d:/src/erlang/ja/stickynotes_big/src/an_app.erl
+{ok,an_app}
+2> 
+2> S = an_app:start().
+<0.86.0>
+3> 
+3> dbg:tracer().
+{ok,<0.88.0>}
+4> 
+4> dbg:tpl(an_app,'_',x). % trace all functions of an_app, with return_value 
+{ok,[{matched,nonode@nohost,7},{saved,x}]}
+5> % trace all functions of an_app, with return_value 
+5> 
+5> dbg:p(all, c). % trace all procasses, calls only
+{ok,[{matched,nonode@nohost,43}]}
+6> % trace all procasses, calls only
+6> 
+6> dbg:p(S).      % trace all messages sent and received by S
+{ok,[{matched,nonode@nohost,1}]}
+7>      % trace all messages sent and received by S
+7> 
+7> S ! {self(),1.57}.
+(<0.86.0>) << {<0.79.0>,1.57}
+{<0.79.0>,1.57}
+(<0.86.0>) call an_app:f1(1.57)
+8> 
+8> (<0.86.0>) call an_app:f2(1.57)
+(<0.86.0>) call an_app:sin(1.57)
+(<0.86.0>) returned from an_app:sin/1 -> 0.9999996829318346
+(<0.86.0>) returned from an_app:f2/1 -> 0.9999996829318346
+(<0.86.0>) returned from an_app:f1/1 -> 0.9999996829318346
+(<0.86.0>) <0.79.0> ! 0.9999996829318346
+(<0.86.0>) call an_app:loop()
+flush().
+Shell got 0.9999996829318346
+ok
+9> 
+9> an_app:f1(1.57).
+(<0.79.0>) call an_app:f1(1.57)
+(<0.79.0>) call an_app:f2(1.57)
+(<0.79.0>) call an_app:sin(1.57)
+(<0.79.0>) returned from an_app:sin/1 -> 0.9999996829318346
+(<0.79.0>) returned from an_app:f2/1 -> 0.9999996829318346
+(<0.79.0>) returned from an_app:f1/1 -> 0.9999996829318346
+0.9999996829318346
+10> 
+```
