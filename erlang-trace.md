@@ -211,8 +211,11 @@ Awesome! Let's move on:
 0.9999996829318346
 {trace,<0.148.0>,return_from,{an_app,f1,1},0.9999996829318346}
 ```
-Hey, hey!.. Is that it? Where are calls to `f2` and the `sin`?
-Let us try some more:
+Hey, hey!.. Is that it? 
+
+Where are the expected calls to `f2` and the `sin`?
+
+Let us try it through the message:
 ```Erlang
 70> S!{self(), 1.57}.
 {trace,<0.153.0>,call,{an_app,f1,[1.57]}}
@@ -263,7 +266,8 @@ now let us repeat our actions:
 {trace,<0.153.0>,call,{an_app,loop,[]}}
 ```
 Now we are talking: the whole chain `f1 -- f2 -- sin` is shown.
-And a mere call to f1:
+
+And a direct call to `f1`:
 ```erlang
 75> an_app:f1(1.57).                                                      
 {trace,<0.148.0>,call,{an_app,f1,[1.57]}}
@@ -275,12 +279,14 @@ And a mere call to f1:
 {trace,<0.148.0>,return_from,{an_app,f1,1},0.9999996829318346}
 ```
 ... as expected.
-Let us add message flying received and sent by `S`:
+Let us add message received and sent by `S`:
 ```erlang
  erlang:trace(S, true, [send, {tracer, Rcv}, 'receive', {tracer, Rcv}]).
 ```
 Here each activity is accompanied with its own receiver,
-but we keep things simple and use the `Rcv` for all. The whole session will look like:
+but we keep things simple and use the `Rcv` for all.
+
+The whole set will look like:
 ```erlang
 S = an_app:start().
 Rcv = trace_receiver:start().
@@ -290,7 +296,7 @@ erlang:trace(S, true, [send, {tracer, Rcv}, 'receive', {tracer, Rcv}]).
 S ! {self(), 1.57}.
 flush().
 ```
-and in the shell:
+and the same in the shell:
 ```erlang
 Erlang/OTP 24 [erts-12.0] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]
 
