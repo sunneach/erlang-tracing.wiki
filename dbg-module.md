@@ -137,7 +137,7 @@ c(an_app).
 S = an_app:start().
 dbg:tracer().
 dbg:tpl(an_app,'_',x). % trace all functions of an_app, with return_value 
-dbg:p(all, c). % trace all procasses, calls only
+dbg:p(all, c). % trace all processes, calls only
 dbg:p(S).      % trace all messages sent and received by S
 S ! {self(),1.57}.
 flush().
@@ -162,9 +162,9 @@ Recompiling d:/src/erlang/ja/stickynotes_big/src/an_app.erl
 {ok,[{matched,nonode@nohost,7},{saved,x}]}
 5> % trace all functions of an_app, with return_value 
 5> 
-5> dbg:p(all, c). % trace all procasses, calls only
+5> dbg:p(all, c). % trace all processes, calls only
 {ok,[{matched,nonode@nohost,43}]}
-6> % trace all procasses, calls only
+6> % trace all processes, calls only
 6> 
 6> dbg:p(S).      % trace all messages sent and received by S
 {ok,[{matched,nonode@nohost,1}]}
