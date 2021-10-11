@@ -1,4 +1,95 @@
 # using Erlang dbg module in Elixir for tracing
+## Example 0. Trace all calls and all messages in the module
+
+The module `AnApp.ex` accepts and makes calls and receives and sends messages:
+```elixir
+defmodule AnApp do
+    def start do
+        spawn(&loop/0)
+    end
+
+    def loop do
+        receive do
+            {From, x} -> send(From, __MODULE__.f1(x))
+            _ -> :ok
+        end
+    __MODULE__.loop()
+    end
+
+    def f1(x) do
+        f2(x)
+    end
+
+    defp f2(x) do
+        sin(x)
+    end
+
+    defp sin(x) do
+        :math.sin(x)
+    end
+end
+```
+Let us ompile it first with `elixirc AnApp.ex`.\
+Now we can trace it.\
+In Elixir shell:
+```elixir
+Erlang/OTP 24 [erts-12.0] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]
+
+Interactive Elixir (1.12.2) - press Ctrl+C to exit (type h() ENTER for help)
+iex(1)> cd "d:/src/my_working_folder"
+d:/src/my_working_folder
+iex(3)> require AnApp
+AnApp
+iex(5)> s = AnApp.start
+#PID<0.111.0>
+```
+Now prep the `:dbg` facility: 
+```elixir
+iex(11)> :dbg.tracer()
+{:ok, #PID<0.119.0>}
+iex(13)> :dbg.tpl(AnApp,:'_',:x) # trace all functions of an_app, with return_value 
+{:ok, [{:matched, :nonode@nohost, 10}, {:saved, :x}]}
+iex(15)> :dbg.p(:all, :c)        # trace all processes, calls with the local trace pattern above
+{:ok, [{:matched, :nonode@nohost, 60}]}
+iex(17)> :dbg.p(s)               # trace all messages sent and received by the process s
+{:ok, [{:matched, :nonode@nohost, 1}]}
+```
+We are all set.\
+Let us give it a shot:
+```elixir
+iex(19)> AnApp.f1 1.57
+(<0.105.0>) call 'Elixir.AnApp':'__info__'(macros)
+(<0.105.0>) returned from 'Elixir.AnApp':'__info__'/1 -> []
+(<0.105.0>) call 'Elixir.AnApp':'__info__'(deprecated)
+(<0.105.0>) returned from 'Elixir.AnApp':'__info__'/1 -> []
+(<0.105.0>) call 'Elixir.AnApp':f1(1.57)
+(<0.105.0>) call 'Elixir.AnApp':f2(1.57)
+(<0.105.0>) call 'Elixir.AnApp':sin(1.57)
+(<0.105.0>) returned from 'Elixir.AnApp':sin/1 -> 0.9999996829318346
+(<0.105.0>) returned from 'Elixir.AnApp':f2/1 -> 0.9999996829318346
+(<0.105.0>) returned from 'Elixir.AnApp':f1/1 -> 0.9999996829318346
+0.9999996829318346
+```
+... it worked!\
+how about messages?
+```elixir
+iex(21)> send(s , {self, 1.57})
+(<0.111.0>) << {<0.116.0>,1.57}
+0.9999996829318346
+(<0.111.0>) call 'Elixir.AnApp':f1(1.57)
+{#PID<0.116.0>, 1.57}
+(<0.111.0>) call 'Elixir.AnApp':f2(1.57)
+(<0.111.0>) call 'Elixir.AnApp':sin(1.57)
+(<0.111.0>) returned from 'Elixir.AnApp':sin/1 -> 0.9999996829318346
+(<0.111.0>) returned from 'Elixir.AnApp':f2/1 -> 0.9999996829318346
+(<0.111.0>) returned from 'Elixir.AnApp':f1/1 -> 0.9999996829318346
+(<0.111.0>) <0.116.0> ! 0.9999996829318346
+iex(23)> (<0.111.0>) call 'Elixir.AnApp':loop()
+```
+nice!
+
+***
+the original study:
 
 Prepare the Echo server to study
 ```elixir
