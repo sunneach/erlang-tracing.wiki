@@ -275,4 +275,51 @@ And a mere call to f1:
 {trace,<0.148.0>,return_from,{an_app,f1,1},0.9999996829318346}
 ```
 ... as expected.
+Let us add message flying received and sent by `S`:
+```erlang
+ erlang:trace(S, true, [send, {tracer, Rcv}, 'receive', {tracer, Rcv}]).
+```
+Here each activity is accompanied with its own receiver,
+but we keep things simple and use the `Rcv` for all. The whole session will look like:
+```erlang
+S = an_app:start().
+Rcv = trace_receiver:start().
+erlang:trace_pattern({an_app,'_','_'},[{'_', [], [{return_trace}]}],[local]).
+erlang:trace(all, true, [call, {tracer, Rcv}]).
+erlang:trace(S, true, [send, {tracer, Rcv}, 'receive', {tracer, Rcv}]).
+S ! {self(), 1.57}.
+flush().
+```
+and in the shell:
+```erlang
+Erlang/OTP 24 [erts-12.0] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]
 
+Eshell V12.0  (abort with ^G)
+1> S = an_app:start().
+<0.81.0>
+2> 
+2> Rcv = trace_receiver:start().
+<0.83.0>
+3> 
+3> erlang:trace_pattern({an_app,'_','_'},[{'_', [], [{return_trace}]}],[local]).
+7
+4> 
+4> erlang:trace(all, true, [call, {tracer, Rcv}]).
+42
+5> erlang:trace(S, true, [send, {tracer, Rcv}, 'receive', {tracer, Rcv}]).
+1
+6> S ! {self(), 1.57}.
+{trace,<0.81.0>,'receive',{<0.79.0>,1.57}}
+{<0.79.0>,1.57}
+{trace,<0.81.0>,call,{an_app,f1,[1.57]}}
+{trace,<0.81.0>,call,{an_app,f2,[1.57]}}
+{trace,<0.81.0>,call,{an_app,sin,[1.57]}}
+{trace,<0.81.0>,return_from,{an_app,sin,1},0.9999996829318346}
+{trace,<0.81.0>,return_from,{an_app,f2,1},0.9999996829318346}
+{trace,<0.81.0>,return_from,{an_app,f1,1},0.9999996829318346}
+{trace,<0.81.0>,send,0.9999996829318346,<0.79.0>}
+{trace,<0.81.0>,call,{an_app,loop,[]}}
+7> flush().
+Shell got 0.9999996829318346
+ok
+```
