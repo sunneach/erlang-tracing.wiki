@@ -131,7 +131,7 @@ f2(X) ->
 sin(X) ->
     math:sin(X).    
 ```
-### Shell commands
+### The shell commands...
 ```erlang
 c(an_app).
 S = an_app:start().
@@ -143,7 +143,7 @@ S ! {self(),1.57}.
 flush().
 an_app:f1(1.57).
 ```
-### The shell session with these commands:
+### ... And their action
 ```erlang
 Erlang/OTP 24 [erts-12.0] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]
 
