@@ -83,8 +83,12 @@ iex(21)> send(s , {self, 1.57})
 (<0.111.0>) returned from 'Elixir.AnApp':sin/1 -> 0.9999996829318346
 (<0.111.0>) returned from 'Elixir.AnApp':f2/1 -> 0.9999996829318346
 (<0.111.0>) returned from 'Elixir.AnApp':f1/1 -> 0.9999996829318346
-(<0.111.0>) <0.116.0> ! 0.9999996829318346
+(<0.111.0>) <0.105.0> ! 0.9999996829318346
 iex(23)> (<0.111.0>) call 'Elixir.AnApp':loop()
+
+iex(24)> flush
+0.9999996829318346
+:ok
 ```
 nice!
 
