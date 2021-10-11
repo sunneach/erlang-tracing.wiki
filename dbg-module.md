@@ -143,7 +143,7 @@ S ! {self(),1.57}.
 flush().
 an_app:f1(1.57).
 ```
-### The whole shell session:
+### The shell session with these commands:
 ```erlang
 Erlang/OTP 24 [erts-12.0] [source] [64-bit] [smp:8:8] [ds:8:8:10] [async-threads:1] [jit]
 
