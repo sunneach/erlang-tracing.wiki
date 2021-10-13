@@ -42,9 +42,9 @@ in the debugging shell session, type:
 We will assume the Rcv is defined for all our exercises.
 Now keep typing in the shell:
 ## Example 1. Trace all activity of a process.
-For the process we can choose our `trace-receiver` as an echo server:
+For the process we can choose our `trace_receiver` as an echo server for it will work just fine:
 ```erlang
-    > Echo = trace-receiver:start().   %% started the echo server
+    > Echo = trace_receiver:start().   %% started the echo server
     <0.83.0>                           
     > erlang:trace(
                     Echo,                %% only the Echo process gets traced
