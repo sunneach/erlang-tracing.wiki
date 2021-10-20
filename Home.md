@@ -1,5 +1,6 @@
 # tracing approaches:
 
+- [`vet_trace` high level module - calls and messages](https://github.com/sunneach/erlang-tracing/wiki/vet_trace)
 - [`erlang:trace` method](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace)
 - [`dbg` module method](https://github.com/sunneach/erlang-tracing/wiki/dbg-module)
 - [`recon_trace` module](https://github.com/sunneach/erlang-tracing/wiki/recon_trace-module)
