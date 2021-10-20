@@ -1,4 +1,4 @@
-The `vet_trace` module is a wrapper around `erlang:trace`. It allows to trace
+[The `vet_trace` module](https://github.com/sunneach/erlang-tracing/blob/main/src/vet_trace.erl) is a wrapper around `erlang:trace`. It allows to trace
 
 ### calls to all/select module functions
 ```erlang
