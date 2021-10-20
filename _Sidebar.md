@@ -1,4 +1,5 @@
 ### Erlang:
+- [high level vet_trace](https://github.com/sunneach/erlang-tracing/wiki/vet_trace)
 - [erlang trace](https://github.com/sunneach/erlang-tracing/wiki/erlang-trace)
 - [dbg module](https://github.com/sunneach/erlang-tracing/wiki/dbg-module)
 - [recon_trace module](https://github.com/sunneach/erlang-tracing/wiki/recon_trace-module)
