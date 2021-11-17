@@ -1,3 +1,4 @@
+## `sys:trace` - gen_server
 If you have a gen_server, the `sys:trace` will show the messages to and from the server, and the state changes.
 
 Here is our `an_app` server, upgraded to the `gen_server`, it represents an in-memory ke-value storage, implemented with the help of erlang map:
